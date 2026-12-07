@@ -1,6 +1,6 @@
 import PetsCard from "./PetsCard.jsx";
 
-export default function PetsList({ animale = [], onToggle, onDelete }) {
+export default function PetsList({ animale = [], onToggle, onUpdate, onDelete }) {
   const listaValida = Array.isArray(animale) ? animale.filter(Boolean) : [];
 
   if (listaValida.length === 0) {
@@ -28,6 +28,7 @@ export default function PetsList({ animale = [], onToggle, onDelete }) {
           key={animal.id ?? index}
           animal={animal}
           onToggle={onToggle}
+          onUpdate={onUpdate}
           onDelete={onDelete}
         />
       ))}

@@ -20,11 +20,34 @@
 .card:hover {
   transform: translateY(-5px) scale(1.01);
   border-color: var(--accent);
-  border-left-color: var(--accent);
   background: var(--card-hover);
   box-shadow:
     0 12px 28px rgba(0, 0, 0, 0.22),
     0 0 15px rgba(230, 138, 48, 0.18);
+}
+
+.cardLow {
+  border-left-color: #38a169;
+}
+
+.cardMedium {
+  border-left-color: #dd6b20;
+}
+
+.cardUrgent {
+  border-left-color: #e53e3e;
+  background: linear-gradient(
+    90deg,
+    rgba(229, 62, 62, 0.08) 0%,
+    var(--card-bg) 28%
+  );
+}
+
+.cardUrgent:hover {
+  border-color: #e53e3e;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.24),
+    0 0 18px rgba(229, 62, 62, 0.28);
 }
 
 .left {
@@ -76,6 +99,13 @@
   flex: 1;
 }
 
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .title {
   margin: 0;
   font-size: 1.25rem;
@@ -100,11 +130,95 @@
   opacity: 0.65;
 }
 
+.petChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(230, 138, 48, 0.14);
+  color: var(--text-dark);
+  border: 1px solid rgba(230, 138, 48, 0.35);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.petChip:hover {
+  transform: translateY(-1px);
+  background: rgba(230, 138, 48, 0.24);
+}
+
+.petAvatar {
+  font-size: 1rem;
+  line-height: 1;
+}
+
 .metaRow {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.urgencyBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s ease,
+    filter 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.urgencyBadge:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+.urgentLow {
+  background: rgba(56, 161, 105, 0.16);
+  color: #2f855a;
+  border-color: rgba(56, 161, 105, 0.35);
+}
+
+.urgentLow:hover {
+  background: rgba(56, 161, 105, 0.28);
+  border-color: #38a169;
+  box-shadow: 0 4px 12px rgba(56, 161, 105, 0.35);
+  color: #22543d;
+}
+
+.urgentMedium {
+  background: rgba(221, 107, 32, 0.16);
+  color: #c05621;
+  border-color: rgba(221, 107, 32, 0.35);
+}
+
+.urgentMedium:hover {
+  background: rgba(221, 107, 32, 0.28);
+  border-color: #dd6b20;
+  box-shadow: 0 4px 12px rgba(221, 107, 32, 0.35);
+  color: #7b341e;
+}
+
+.urgentHigh {
+  background: rgba(229, 62, 62, 0.18);
+  color: #c53030;
+  border-color: rgba(229, 62, 62, 0.45);
+}
+
+.urgentHigh:hover {
+  background: rgba(229, 62, 62, 0.3);
+  border-color: #e53e3e;
+  box-shadow: 0 4px 14px rgba(229, 62, 62, 0.45);
+  color: #9b2c2c;
 }
 
 .detailsToggle {
@@ -138,4 +252,103 @@
   color: var(--text-dark);
   font-size: 0.92rem;
   line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.editBtn {
+  background: transparent;
+  color: var(--text-dark);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.editBtn:hover {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.editingCard {
+  align-items: stretch;
+}
+
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.editFields {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.editInput,
+.editSelect {
+  flex: 1;
+  min-width: 160px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text-dark);
+  font-size: 0.95rem;
+}
+
+.editInput:focus,
+.editSelect:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.saveBtn {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saveBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.cancelBtn {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editError {
+  margin: 0;
+  color: #e53e3e;
+  font-size: 0.88rem;
+  font-weight: 600;
 }

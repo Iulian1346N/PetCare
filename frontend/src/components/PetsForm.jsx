@@ -1,118 +1,195 @@
-import { useState } from "react";
-import { ETICHETE } from "../constants.js";
+import { useEffect, useState } from "react";
 import styles from "./PetsForm.module.css";
 
-const TITLU_MAX = 100;
+const STORAGE_KEYS = ["petcare_my_animals", "myAnimals", "my_animals", "animaleleMele"];
+const SPECIE_AVATAR = {
+  "câine": "🐶",
+  "caine": "🐶",
+  "pisică": "🐱",
+  "pisica": "🐱",
+  "iepure": "🐰",
+  "pasăre": "🐦",
+  "pasare": "🐦",
+  "hamster": "🐹",
+  "broască țestoasă": "🐢",
+};
+
+function getAnimalAvatar(animal) {
+  if (animal?.avatar) return animal.avatar;
+  if (animal?.emoji) return animal.emoji;
+  const specieKey = String(animal?.specie ?? "").toLowerCase().trim();
+  return SPECIE_AVATAR[specieKey] || "🐾";
+}
+
+function loadAnimalsFromStorage() {
+  for (const key of STORAGE_KEYS) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.nume) {
+        return parsed.map((item, idx) => ({
+          id: String(item.id ?? `${key}-${idx}`),
+          nume: item.nume,
+          specie: item.specie ?? "",
+          avatar: getAnimalAvatar(item),
+        }));
+      }
+    } catch {
+      // ignorăm cheile invalide
+    }
+  }
+  return [];
+}
 
 export default function PetsForm({ onAdd }) {
+  const [animaleSalvate, setAnimaleSalvate] = useState(() => loadAnimalsFromStorage());
+  const [selectedAnimalId, setSelectedAnimalId] = useState("");
   const [titlu, setTitlu] = useState("");
-  const [eticheta, setEticheta] = useState(ETICHETE[0]?.value ?? "veterinar");
+  const [eticheta, setEticheta] = useState("veterinar");
+  const [urgenta, setUrgenta] = useState("medie");
   const [detalii, setDetalii] = useState("");
-  const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  function validate() {
-    const curat = titlu.trim();
-    if (!curat) {
-      return "Titlul este obligatoriu.";
+  useEffect(() => {
+    function syncAnimals() {
+      setAnimaleSalvate(loadAnimalsFromStorage());
     }
-    if (curat.length > TITLU_MAX) {
-      return `Titlul are maximum ${TITLU_MAX} de caractere.`;
-    }
-    return "";
-  }
+    window.addEventListener("storage", syncAnimals);
+    window.addEventListener("focus", syncAnimals);
+    return () => {
+      window.removeEventListener("storage", syncAnimals);
+      window.removeEventListener("focus", syncAnimals);
+    };
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
-    const mesaj = validate();
-    if (mesaj) {
-      setError(mesaj);
+    if (!titlu.trim()) {
+      setError("Te rog să introduci un titlu pentru activitate.");
       return;
     }
 
-    setError(null);
+    const animalAles = animaleSalvate.find((a) => String(a.id) === String(selectedAnimalId));
+
     setSubmitting(true);
+    setError("");
+
     try {
-      const detaliiCurate = detalii.trim();
-      const payload = {
+      await onAdd({
         titlu: titlu.trim(),
         eticheta,
+        urgenta,
+        detalii: detalii.trim(),
         gata: false,
-      };
-      if (detaliiCurate) {
-        payload.detalii = detaliiCurate;
-      }
+        animalId: animalAles ? animalAles.id : null,
+        animalNume: animalAles ? animalAles.nume : "",
+        animalAvatar: animalAles ? animalAles.avatar : "",
+      });
 
-      await onAdd(payload);
       setTitlu("");
-      setEticheta(ETICHETE[0]?.value ?? "veterinar");
+      setSelectedAnimalId("");
+      setEticheta("veterinar");
+      setUrgenta("medie");
       setDetalii("");
     } catch (err) {
-      setError(err.message || "Eroare la salvare.");
+      setError(err.message || "Nu s-a putut adăuga activitatea.");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <form
-      className={styles.form}
-      onSubmit={handleSubmit}
-      noValidate
-      data-testid="form"
-    >
-      <label>
+    <form className={styles.form} onSubmit={handleSubmit} data-testid="pets-form">
+      <label className={styles.label}>
         Titlu
         <input
           type="text"
           value={titlu}
           onChange={(e) => setTitlu(e.target.value)}
           placeholder="Ex: Control veterinar Luna"
-          maxLength={TITLU_MAX}
-          aria-invalid={Boolean(error)}
-          data-testid="form-title"
+          className={styles.input}
+          disabled={submitting}
+          data-testid="input-titlu"
         />
       </label>
 
-      <label>
-        Etichetă
+      <label className={styles.label}>
+        Animal asociat
         <select
-          value={eticheta}
-          onChange={(e) => setEticheta(e.target.value)}
-          data-testid="form-eticheta"
+          value={selectedAnimalId}
+          onChange={(e) => setSelectedAnimalId(e.target.value)}
+          className={styles.select}
+          disabled={submitting}
+          data-testid="select-animal"
         >
-          {ETICHETE.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
+          <option value="">Fără animal asociat</option>
+          {animaleSalvate.map((animal) => (
+            <option key={animal.id} value={animal.id}>
+              {animal.avatar} {animal.nume}
+              {animal.specie ? ` (${animal.specie})` : ""}
             </option>
           ))}
         </select>
       </label>
 
-      <label>
-        Detalii (opțional)
-        <textarea
-          rows={3}
+      <label className={styles.label}>
+        Etichetă
+        <select
+          value={eticheta}
+          onChange={(e) => setEticheta(e.target.value)}
+          className={styles.select}
+          disabled={submitting}
+          data-testid="select-eticheta"
+        >
+          <option value="veterinar">Veterinar</option>
+          <option value="alimentatie">Alimentație</option>
+          <option value="igiena">Igienă</option>
+        </select>
+      </label>
+
+      <label className={styles.label}>
+        Grad de urgență
+        <select
+          value={urgenta}
+          onChange={(e) => setUrgenta(e.target.value)}
+          className={styles.select}
+          disabled={submitting}
+          data-testid="select-urgenta"
+        >
+          <option value="scazuta">Urgență scăzută</option>
+          <option value="medie">Urgență medie</option>
+          <option value="urgenta">Urgentă</option>
+        </select>
+      </label>
+
+      <label className={styles.label}>
+        Detalii
+        <input
+          type="text"
           value={detalii}
           onChange={(e) => setDetalii(e.target.value)}
-          placeholder="Ex: Analize de sânge sau observații..."
-          data-testid="form-detalii"
+          placeholder="Detalii suplimentare (opțional)"
+          className={styles.input}
+          disabled={submitting}
+          data-testid="input-detalii"
         />
       </label>
 
       {error && (
-        <p className="error" data-testid="form-error">
+        <p className={styles.error} data-testid="form-error">
           {error}
         </p>
       )}
 
       <button
         type="submit"
-        className="btn"
+        className={styles.submitBtn}
         disabled={submitting}
-        data-testid="form-submit"
+        data-testid="submit-btn"
       >
-        {submitting ? "Se salvează..." : "Adaugă"}
+        {submitting ? "Se adaugă..." : "Adaugă"}
       </button>
     </form>
   );

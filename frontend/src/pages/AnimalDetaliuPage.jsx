@@ -1,32 +1,34 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { deleteAnimal, fetchAnimalById, updateAnimal } from "../api.js";
-import { DETALII_IMPLICITE } from "../constants.js";
-import styles from "./AnimalDetaliuPage.module.css";
+import PetsList from "../components/PetsList.jsx";
+import PetsForm from "../components/PetsForm.jsx";
+import { useTheme } from "../ThemeContext.jsx";
+import {
+  createAnimal,
+  deleteAnimal,
+  fetchAnimale,
+  updateAnimal,
+} from "../api.js";
+import styles from "./AnimalePage.module.css";
 
-export default function AnimalDetaliuPage() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-
-  const [animal, setAnimal] = useState(null);
+export default function AnimalePage() {
+  const [animale, setAnimale] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [updating, setUpdating] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     let ignore = false;
 
     async function load() {
-      setLoading(true);
-      setError(null);
       try {
-        const data = await fetchAnimalById(id);
+        const data = await fetchAnimale();
         if (!ignore) {
-          setAnimal(data);
+          setAnimale(Array.isArray(data) ? data : []);
+          setError(null);
         }
       } catch (err) {
         if (!ignore) {
-          setError(err.message || "Nu s-a putut încărca activitatea.");
+          setError(err.message);
         }
       } finally {
         if (!ignore) {
@@ -39,56 +41,100 @@ export default function AnimalDetaliuPage() {
     return () => {
       ignore = true;
     };
-  }, [id]);
+  }, []);
 
-  async function handleToggleGata() {
-    if (!animal || updating) return;
-    setUpdating(true);
+  async function handleAdd(animal) {
+    const creat = await createAnimal(animal);
+    setAnimale((prev) => [...prev, creat]);
+  }
+
+  async function handleToggle(id) {
+    const animal = animale.find((t) => t.id === id);
+    if (!animal) return;
     try {
-      const actualizat = await updateAnimal(animal.id, { gata: !animal.gata });
-      setAnimal(actualizat);
-      setError(null);
+      const actualizat = await updateAnimal(id, { gata: !animal.gata });
+      setAnimale((prev) => prev.map((t) => (t.id === id ? actualizat : t)));
     } catch (err) {
-      setError(err.message || "Eroare la actualizarea statusului.");
-    } finally {
-      setUpdating(false);
+      setError(err.message);
     }
   }
 
-  async function handleDelete() {
-    if (!animal || updating) return;
-    setUpdating(true);
+  async function handleUpdate(id, patch) {
+    const actualizat = await updateAnimal(id, patch);
+    setAnimale((prev) => prev.map((t) => (t.id === id ? actualizat : t)));
+    return actualizat;
+  }
+
+  async function handleDelete(id) {
     try {
-      await deleteAnimal(animal.id);
-      navigate("/animale", { replace: true });
+      await deleteAnimal(id);
+      setAnimale((prev) => prev.filter((t) => t.id !== id));
     } catch (err) {
-      setError(err.message || "Eroare la ștergere.");
-      setUpdating(false);
+      setError(err.message);
     }
   }
 
-  const etichetaAfisata =
-    animal?.eticheta || animal?.categorie || "General";
-  const textDetalii = animal?.detalii?.trim() || DETALII_IMPLICITE;
+  const active = animale.filter((t) => !t.gata).length;
+  const doneCount = animale.filter((t) => t.gata).length;
 
   return (
-    <div className={styles.pageWrap}>
-      <section className={styles.card} data-testid="detail">
-        <div className={styles.topRow}>
-          <Link to="/animale" className={styles.backLink}>
-            ← Înapoi la activități
-          </Link>
+    <div className={styles.dashboardLayout}>
+      <aside className={styles.sidebar}>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className={styles.themeBtn}
+          data-testid="theme-toggle"
+        >
+          {theme === "dark" ? "☀️ Mod luminos" : "🌙 Mod întunecat"}
+        </button>
 
-          {animal && (
-            <span className="badge" data-testid="detaliu-eticheta">
-              {etichetaAfisata}
-            </span>
-          )}
+        <div className={styles.logoRow}>
+          <img src="/logo.png" alt="PetCare Logo" className={styles.logoImg} />
+          <div>
+            <h1 className={styles.brandName}>PetCare</h1>
+            <p className={styles.brandSub}>Managementul îngrijirii animalelor</p>
+          </div>
+        </div>
+
+        <div className={styles.statsCard}>
+          <div className={styles.statItem}>
+            <span>Total</span>
+            <strong>{animale.length}</strong>
+          </div>
+          <div className={styles.statItem}>
+            <span>Active</span>
+            <strong className={styles.textActive}>{active}</strong>
+          </div>
+          <div className={styles.statItem}>
+            <span>Finalizate</span>
+            <strong className={styles.textDone}>{doneCount}</strong>
+          </div>
+        </div>
+
+        <div className={styles.formBox}>
+          <h2 className={styles.formTitle}>Adaugă activitate</h2>
+          <PetsForm onAdd={handleAdd} />
+        </div>
+
+        <div className={styles.pugWrap}>
+          <div className={styles.pugFrame} title="Nyan Pug!">
+            <img src="/pug-nyan.gif" alt="Pug Nyan" className={styles.pugImg} />
+          </div>
+        </div>
+      </aside>
+
+      <main className={styles.mainContent}>
+        <div className={styles.contentHeader}>
+          <h2>Activități recente</h2>
+          <span className={styles.statusPill} data-testid="app-count">
+            Sistem activ ({active} active)
+          </span>
         </div>
 
         {loading && (
           <p className="info" data-testid="loading">
-            Se încarcă detaliile...
+            Se încarcă...
           </p>
         )}
 
@@ -98,60 +144,15 @@ export default function AnimalDetaliuPage() {
           </p>
         )}
 
-        {!loading && !error && animal && (
-          <>
-            <h1
-              className={`${styles.title} ${animal.gata ? styles.done : ""}`}
-              data-testid="detail-title"
-            >
-              {animal.titlu}
-            </h1>
-
-            <div className={styles.statusRow}>
-              <span className={styles.statusLabel}>Status:</span>
-              <span
-                className={`${styles.statusValue} ${
-                  animal.gata ? styles.statusDone : styles.statusActive
-                }`}
-                data-testid="detaliu-status"
-              >
-                {animal.gata ? "Finalizată" : "Activă"}
-              </span>
-            </div>
-
-            <div className={styles.detailsBox} data-testid="detaliu-sectiune">
-              <h2 className={styles.detailsHeading}>Detalii</h2>
-              <p className={styles.detailsText} data-testid="detaliu-text">
-                {textDetalii}
-              </p>
-            </div>
-
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className="btn"
-                onClick={handleToggleGata}
-                disabled={updating}
-                data-testid="btn-toggle-gata"
-              >
-                {animal.gata
-                  ? "Marchează ca activă"
-                  : "Marchează ca finalizată"}
-              </button>
-
-              <button
-                type="button"
-                className="btn-danger"
-                onClick={handleDelete}
-                disabled={updating}
-                data-testid="btn-sterge-detaliu"
-              >
-                Șterge activitatea
-              </button>
-            </div>
-          </>
+        {!loading && (
+          <PetsList
+            animale={animale}
+            onToggle={handleToggle}
+            onUpdate={handleUpdate}
+            onDelete={handleDelete}
+          />
         )}
-      </section>
+      </main>
     </div>
   );
 }

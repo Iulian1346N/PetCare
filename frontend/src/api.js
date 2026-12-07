@@ -7,7 +7,12 @@ async function request(path, options = {}) {
   });
 
   if (!res.ok) {
-    throw new Error(`Eroare server: ${res.status}`);
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Eroare server: ${res.status}`);
+  }
+
+  if (res.status === 204) {
+    return null;
   }
 
   return res.json();
@@ -44,7 +49,8 @@ export function deleteAnimal(id) {
 export async function fetchAnimalById(id) {
   const res = await fetch(`${BASE_URL}/animale/${encodeURIComponent(id)}`);
   if (!res.ok) {
-    throw new Error("Activitatea nu a fost găsită.");
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || "Activitatea nu a fost găsită.");
   }
   return res.json();
 }

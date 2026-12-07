@@ -31,6 +31,8 @@ Integrating mock API data via fetch and useEffect, handling loading and error st
 No AI tools were used in this stage. See `ai-log/etapa-07.md`.
 ## Stage 8: routing and detail page
 Configuring React Router navigation, structuring detail and 404 routes, scoping styles with CSS Modules, and syncing theme switching across pages. See `ai-log/etapa-08.md`.
+## Stage 9: own backend
+Migrating from json-server to an Express REST API, implementing server-side validation, error handling, and CORS. AI tools were used to debug JSX/CSS syntax issues, troubleshoot parser errors, and resolve layout and logic bugs. See `ai-log/etapa-09.md`.
 
 
 ## Status
@@ -42,8 +44,8 @@ Configuring React Router navigation, structuring detail and 404 routes, scoping 
 [x] Stage 6: loading data from a mock API
 [x] Stage 7: form and validation
 [x] Stage 8: routing and detail page
-[ ] Stage 9: own backend with Express
-
+[x] Stage 9: own backend with Express
+[ ] Stage 10: MariaDB and full CRUD
 
 ## Stage 1: static mockup
 A web application for pet care management (PetCare) — a semantic static interface built with HTML5 and CSS3 (Grid, Flexbox, responsive design, and dark theme).
@@ -69,12 +71,14 @@ Tasks can be added from the page. The form is controlled and validated, and ever
 ## Stage 8: routing and detail page
 Three pages behind React Router: the list, a detail page at `/tasks/:id`, and an about page, plus a 404 page. Component styles moved to CSS Modules.
 
+## Stage 9: own backend
+json-server is gone. The API is an Express server in `backend/`, with REST
+routes, server side validation and CORS. Data is still kept in memory and
+resets on restart.
+
 ## How to run
-cd frontend
-npm install
-npm run api   
-npm run dev   
-Then open the address printed in the terminal (http://localhost:5173)
+cd backend && npm install =& npm run dev    # terminal 1, port 3001
+cd frontend && npm install =& npm run dev   # terminal 2, port 5173
 
 ## Verification table
 
@@ -176,3 +180,15 @@ Then open the address printed in the terminal (http://localhost:5173)
 | S8-R6 | data-testid attributes from tables 7.3 and 8.2; detail route /\<resource\>/:id | https://github.com/Iulian1346N/PetCare/blob/8cf396636a5343677fd39b0d8d42baefc937e803/frontend/src/components/Layout.jsx, https://github.com/Iulian1346N/PetCare/blob/8cf396636a5343677fd39b0d8d42baefc937e803/frontend/src/components/PetsCard.jsx, https://github.com/Iulian1346N/PetCare/blob/8cf396636a5343677fd39b0d8d42baefc937e803/frontend/src/components/PetsCard.jsx, https://github.com/Iulian1346N/PetCare/blob/8cf396636a5343677fd39b0d8d42baefc937e803/frontend/src/pages/NotFoundPage.jsx | querySelector in the console |
 | S8-R7 | README Stage 8 section + AI log | https://github.com/Iulian1346N/PetCare/blob/8cf396636a5343677fd39b0d8d42baefc937e803/README.md, https://github.com/Iulian1346N/PetCare/blob/8cf396636a5343677fd39b0d8d42baefc937e803/ai_log/etapa-08.md | read |
 | S8-R8 | commit “Stage 8” pushed | https://github.com/Iulian1346N/PetCare/commit/8cf396636a5343677fd39b0d8d42baefc937e803 | commit history |
+
+
+## Stage 9: own backend
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | backend/package.json, server.js | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | routes/tasks.js#L..-L.. | curl commands from README |
+| S9-R3 | invalid data returns 400 with a clear message | validation.js#L..-L.. | POST with empty title |
+| S9-R4 | React app works with json-server removed | frontend/package.json, api.js#L.. | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | app.js#L.. (cors) | open console |
+| S9-R6 | README Stage 9 section + AI log | README.md, ai-log/etapa-09.md | read |
+| S9-R7 | commit “Stage 9” pushed | link to the commit | commit history |
