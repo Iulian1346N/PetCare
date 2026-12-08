@@ -185,10 +185,10 @@ cd frontend && npm install =& npm run dev   # terminal 2, port 5173
 ## Stage 9: own backend
 | ID | Requirement | Where (permalink) | How to check |
 | :--- | :--- | :--- | :--- |
-| S9-R1 | npm run dev in backend/ starts the API on 3001 | backend/package.json, server.js | run it, open /health |
-| S9-R2 | all five routes answer with the right codes | routes/tasks.js#L..-L.. | curl commands from README |
-| S9-R3 | invalid data returns 400 with a clear message | validation.js#L..-L.. | POST with empty title |
-| S9-R4 | React app works with json-server removed | frontend/package.json, api.js#L.. | stop everything but backend |
-| S9-R5 | no CORS errors in the browser console | app.js#L.. (cors) | open console |
-| S9-R6 | README Stage 9 section + AI log | README.md, ai-log/etapa-09.md | read |
-| S9-R7 | commit “Stage 9” pushed | link to the commit | commit history |
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | https://github.com/Iulian1346N/PetCare/blob/72c37a3dd730d9715b8c63f7d4c36f1f54b9176d/backend/package.json, https://github.com/Iulian1346N/PetCare/blob/72c37a3dd730d9715b8c63f7d4c36f1f54b9176d/backend/src/server.js | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | https://github.com/Iulian1346N/PetCare/blob/72c37a3dd730d9715b8c63f7d4c36f1f54b9176d/backend/src/routes/animale.js#L50-L92 | curl commands from README |
+| S9-R3 | invalid data returns 400 with a clear message | https://github.com/Iulian1346N/PetCare/blob/72c37a3dd730d9715b8c63f7d4c36f1f54b9176d/backend/src/validation.js#L8-L99 | POST with empty title |
+| S9-R4 | React app works with json-server removed | https://github.com/Iulian1346N/PetCare/blob/72c37a3dd730d9715b8c63f7d4c36f1f54b9176d/frontend/package.json,https://github.com/Iulian1346N/PetCare/blob/72c37a3dd730d9715b8c63f7d4c36f1f54b9176d/frontend/src/api.js#L1-L16  | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | https://github.com/Iulian1346N/PetCare/blob/72c37a3dd730d9715b8c63f7d4c36f1f54b9176d/backend/src/app.js#L7 | open console |
+| S9-R6 | README Stage 9 section + AI log | https://github.com/Iulian1346N/PetCare/blob/72c37a3dd730d9715b8c63f7d4c36f1f54b9176d/README.md, https://github.com/Iulian1346N/PetCare/blob/72c37a3dd730d9715b8c63f7d4c36f1f54b9176d/ai_log/etapa-09.md  | read |
+| S9-R7 | commit “Stage 9” pushed | https://github.com/Iulian1346N/PetCare/commit/72c37a3dd730d9715b8c63f7d4c36f1f54b9176d | commit history |
